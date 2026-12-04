@@ -58,7 +58,7 @@ select,input[type=number],input[type=search]{min-height:44px;padding:8px 10px;bo
   <div class="brand">Finanzplaner</div><button type="button" id="instBtn" hidden style="min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid #ffffff80;background:#ffffff1a;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer">App installieren</button>
   <button class="ibtn" id="inst" type="button" hidden>Als App installieren</button>
   <nav class="tabs" aria-label="Bereiche">
-    <a href="#uebersicht">Übersicht</a><a href="#planung">Planung</a><a href="#vertraege">Verträge &amp; Fixkosten</a><a href="#solar">Solar &amp; Investitionen</a><a href="#umsaetze">Umsätze</a><a href="#import">Import &amp; Daten</a>
+    <a href="#uebersicht">Übersicht</a><a href="#vertraege">Verträge</a><a href="#planung">Planung</a><a href="#solar">Solar</a><a href="#umsaetze">Umsätze</a><a href="#import">Daten &amp; Import</a>
   </nav>
 </div></header>
 
@@ -66,13 +66,13 @@ select,input[type=number],input[type=search]{min-height:44px;padding:8px 10px;bo
 .hero{background:var(--g);color:#fff;padding-top:clamp(20px,3vw,36px)}
 .src{color:var(--lime);font-size:14px;margin:0 0 10px}
 .hero h1{font-size:clamp(28px,4.2vw,46px);max-width:26ch}
-.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #ffffff3a;border-bottom:1px solid #ffffff3a;margin:24px 0 18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));border-top:1px solid #ffffff3a;border-bottom:1px solid #ffffff3a;margin:24px 0 18px}
 .figs div{padding:12px 14px 12px 0}
 .figs div+div{padding-left:14px;border-left:1px solid #ffffff26}
 .figs b{display:block;font:700 clamp(22px,2.5vw,30px) "Inter Tight",Inter,sans-serif;white-space:nowrap;letter-spacing:-.02em}
 .figs span{display:block;font-size:14px;color:#cfe3dc}
 .figs .bd{color:#ffb3a5}
-@media(max-width:720px){.figs{grid-template-columns:1fr 1fr}.figs div,.figs div+div{padding:10px 10px 10px 0;border-left:0;border-top:1px solid #ffffff26}.figs div:last-child{grid-column:span 2}}
+@media(max-width:720px){.figs{grid-template-columns:1fr 1fr}.figs div,.figs div+div{padding:10px 10px 10px 0;border-left:0;border-top:1px solid #ffffff26}.figs div:last-child:nth-child(odd){grid-column:span 2}}
 .fig{position:relative;min-height:320px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 #chart text{font:13px Inter,sans-serif;fill:#cfe3dc;paint-order:stroke;stroke:#00463c;stroke-width:4px}
@@ -107,16 +107,23 @@ select,input[type=number],input[type=search]{min-height:44px;padding:8px 10px;bo
   </style>
   <div class="band"><div class="in two">
     <div>
+      <h2>Woher das Geld kommt</h2>
+      <p class="sub">Einnahmen im Durchschnitt pro Monat</p>
+      <div id="incs"></div>
+      <p class="mut" style="font-size:14px">Fehlt eine Einnahme oder steht hier etwas, das keine ist, etwa eine Umbuchung von deinem Sparkonto? Unter Umsätze kannst du die Kategorie ändern.</p>
+    </div>
+    <div>
       <h2>Wohin das Geld geht</h2>
-      <p class="sub">Durchschnitt pro Monat, ohne Sparplan</p>
+      <p class="sub">Ausgaben im Durchschnitt pro Monat, ohne Sparpläne und Umbuchungen</p>
       <div id="cats"></div>
       <div class="key"><span><i style="background:var(--fix)"></i>Fixkosten</span><span><i style="background:var(--var)"></i>variabel</span></div>
     </div>
-    <div>
-      <h2 id="tipH">Schwachstellen und Spartipps</h2>
-      <p class="sub" id="tipSub"></p>
-      <div id="tips"></div>
-    </div>
+  </div></div>
+  <div class="band" style="background:var(--pan)"><div class="in">
+    <h2 id="tipH">Schwachstellen und Spartipps</h2>
+    <p class="sub" id="tipSub"></p>
+    <div id="tips" style="max-width:900px"></div>
+    <details class="more" id="tipsMore" style="max-width:900px"><summary id="tipsMoreS"></summary><div id="tips2"></div></details>
   </div></div>
 
   <style>
@@ -127,20 +134,6 @@ select,input[type=number],input[type=search]{min-height:44px;padding:8px 10px;bo
   .mlab{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;color:var(--mut)}.mlab span:last-child{text-align:right}
   label.f{display:block;font-weight:600;margin-bottom:6px}
   </style>
-  <div class="band" style="background:var(--pan)"><div class="in two">
-    <div>
-      <h2>Notgroschen</h2>
-      <p class="sub">Als Puffer für Unvorhergesehenes gelten 3 bis 6 Monatsausgaben auf einem Tagesgeldkonto als gute Faustregel.</p>
-      <label class="f" for="res">Deine Rücklagen in €</label>
-      <input id="res" type="number" min="0" step="100" inputmode="numeric" style="width:12em">
-    </div>
-    <div>
-      <p class="big"><b id="resBig"></b></p>
-      <div class="meter"><div class="mfill" id="resM"></div><i style="left:50%"></i><i style="left:calc(100% - 2px)"></i></div>
-      <div class="mlab"><span>0</span><span>3 Monate</span><span>6 Monate</span></div>
-      <p id="resTxt"></p>
-    </div>
-  </div></div>
 </section>
 
 <style>
@@ -159,6 +152,12 @@ select,input[type=number],input[type=search]{min-height:44px;padding:8px 10px;bo
 .tbl select{width:100%;max-width:15em;min-height:40px;font-size:15px}
 .pg{display:flex;gap:12px;align-items:center;margin-top:14px}
 h3.s{font-size:20px;margin-top:34px}
+details.more{margin-top:26px;border-top:1px solid var(--line)}
+details.more>summary{font:700 18px "Inter Tight",Inter,sans-serif;min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-size:17px;flex:none}
+details.more[open]>summary::before{content:"−"}
+.crow .bar.inc{background:var(--good)}
 @media(max-width:600px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:empty{display:none}.tbl select{max-width:11em}}
 </style>
 <style>
@@ -239,10 +238,24 @@ input.hin::placeholder{color:#cfe3dc;font-weight:500;font-size:16px}
     <div class="btns"><button class="btn" id="pAddG">Ziel hinzufügen</button></div>
     <p class="mut" style="font-size:14px">Mit Haken plant die App die Monatsrate als Dauerauftrag am Zahltag ein und zieht sie in der Prognose ab. Der Notgroschen nimmt automatisch deine Rücklagen aus der Übersicht als Stand.</p>
   </div></div>
+  <div class="band" style="background:var(--pan)"><div class="in two">
+    <div>
+      <h2>Notgroschen</h2>
+      <p class="sub">Als Puffer für Unvorhergesehenes gelten 3 bis 6 Monatsausgaben auf einem Tagesgeldkonto als gute Faustregel.</p>
+      <label class="f" for="res">Deine Rücklagen in €</label>
+      <input id="res" type="number" min="0" step="100" inputmode="numeric" style="width:12em">
+    </div>
+    <div>
+      <p class="big"><b id="resBig"></b></p>
+      <div class="meter"><div class="mfill" id="resM"></div><i style="left:50%"></i><i style="left:calc(100% - 2px)"></i></div>
+      <div class="mlab"><span>0</span><span>3 Monate</span><span>6 Monate</span></div>
+      <p id="resTxt"></p>
+    </div>
+  </div></div>
   <div class="band"><div class="in">
-    <h2>Monat für Monat</h2>
+    <details class="more" style="margin-top:0;border-top:0"><summary>Monat für Monat als Tabelle</summary>
     <p class="sub">Feste Zahlungen kommen aus deinen erkannten Verträgen und Abbuchungen. Die variablen Ausgaben sind geschätzt, je zur Hälfte aus deinem Durchschnitt und aus demselben Monat im Vorjahr.</p>
-    <div class="scroll"><table class="tbl stack" id="pTab"></table></div>
+    <div class="scroll"><table class="tbl stack" id="pTab"></table></div></details>
   </div></div>
 </section>
 
@@ -257,6 +270,7 @@ input.hin::placeholder{color:#cfe3dc;font-weight:500;font-size:16px}
   <div id="miss"></div>
   <h3 class="s">Alle Verträge</h3>
   <div class="scroll"><table class="tbl stack" id="ct"></table></div>
+  <details class="more"><summary>Mehr: weitere Zahlungen, Jahreskalender, Prüfgrenzen</summary>
   <div class="lims"><b>Prüfgrenzen für den Spar-Check:</b>
     <label for="limH">Handy</label><input id="limH" type="number" min="0" step="1"> <span>€/Monat</span>
     <label for="limI">Internet</label><input id="limI" type="number" min="0" step="1"> <span>€/Monat</span></div>
@@ -266,6 +280,7 @@ input.hin::placeholder{color:#cfe3dc;font-weight:500;font-size:16px}
   <h3 class="s">Wann die großen Brocken fällig werden</h3>
   <p class="sub" id="calTxt"></p>
   <div class="cal" id="cal"></div>
+  </details>
   <p class="mut" style="font-size:14px;max-width:70ch">Die Voreinstellungen folgen den üblichen Regeln: Seit März 2022 verlängern sich viele Verträge nach der Mindestlaufzeit nur noch unbefristet mit höchstens einem Monat Kündigungsfrist. Versicherungen und ältere Verträge können abweichen. Maßgeblich ist immer dein Vertrag.</p>
 </div></section>
 
@@ -322,6 +337,7 @@ details.as ul{padding-left:1.2em;color:var(--mut)}
         <div><label for="s_evkm">E-Auto in km/Jahr</label><input id="s_evkm" data-k="evkm" type="number" min="0" step="1000"><p class="hint">0 = keins. Gerechnet mit 18 kWh je 100 km.</p></div>
         <div><label for="s_evMode">Laden</label><select id="s_evMode" data-k="evMode"><option value="abend">abends ab 18 Uhr</option><option value="pv">tagsüber mit Solarüberschuss</option></select></div>
       </div></div>
+      <details class="more" style="margin:0 0 14px"><summary>Weitere Einstellungen: Kosten und Einspeisung</summary>
       <div class="grp"><h3>Kosten</h3><div class="fl">
         <div><label for="s_cKwp">Anlage in € je kWp</label><input id="s_cKwp" data-k="cKwp" type="number" min="0" step="50"><p class="hint">Schlüsselfertig 2026 meist 1.000 bis 1.600 €.</p></div>
         <div><label for="s_cBat">Speicher in € je kWh</label><input id="s_cBat" data-k="cBat" type="number" min="0" step="25"><p class="hint">Installiert 2026 meist 300 bis 500 €.</p></div>
@@ -337,6 +353,7 @@ details.as ul{padding-left:1.2em;color:var(--mut)}
         <div><label for="s_negH">Stunden mit negativem Preis</label><input id="s_negH" data-k="negH" type="number" min="0" max="1000" step="50"><p class="hint">Gilt nur mit Smart Meter. 2024 waren es 457 Stunden.</p></div>
         <div class="w2"><label class="chk" style="font-weight:600"><input type="checkbox" id="s_sm" data-k="sm"> Mit intelligentem Messsystem (Smart Meter)</label><p class="hint">Ohne darf eine neue Anlage nur 60 % ihrer Leistung einspeisen, der Rest wird abgeregelt. Mit gibt es keine Vergütung in Stunden mit negativen Börsenpreisen. Die fehlende Vergütung wird ans Ende der Förderzeit angehängt, das rechnet die App vorsichtshalber nicht ein.</p></div>
       </div></div>
+      </details>
       <div class="grp"><h3>Finanzierung</h3><div class="fl">
         <div class="w2"><label for="s_fin">Bezahlt aus</label><select id="s_fin" data-k="fin"><option value="ek">eigenen Ersparnissen</option><option value="kr">Kredit</option></select></div>
         <div><label for="s_rate">Kreditzins in %</label><input id="s_rate" data-k="rate" type="number" min="0" step="0.1"></div>
@@ -349,6 +366,7 @@ details.as ul{padding-left:1.2em;color:var(--mut)}
       <div class="box" id="sMonth"></div>
       <div class="box" id="sBill"></div>
       <div class="box" id="sBat"></div>
+      <details class="more"><summary>Details: Strom übers Jahr, Energiebilanz, Szenarien</summary>
       <h3 class="s" style="margin-top:8px">Strom übers Jahr</h3>
       <p class="sub" id="sMeSub"></p>
       <div class="fig2"><svg id="sme" role="img" aria-label="Verbrauch und Erzeugung je Monat"></svg></div>
@@ -366,6 +384,7 @@ details.as ul{padding-left:1.2em;color:var(--mut)}
         <li>Amortisation: das Jahr, ab dem die Ersparnisse die Investition dauerhaft übersteigen. Rendite: interner Zinsfuß über 25 Jahre, ohne Kredit.</li>
         <li>Das ist eine Schätzung, kein Angebot. Ein Installateur rechnet mit den Daten deines Dachs genauer.</li>
       </ul></details>
+      </details>
     </div>
   </div></div>
   <div class="band" style="background:var(--pan)"><div class="in two">
@@ -518,7 +537,8 @@ const $=id=>document.getElementById(id);
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const MONL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const CATS=[
- ['Einkommen','ein',/GEHALT|LOHN|BEZ(UE|U|Ü)GE|RENTE|PENSION/],
+ ['Umbuchung','tr',/UMBUCHUNG|(UE|Ü)BERTRAG|EIGENES KONTO|EIGENE KONTEN/],
+ ['Einkommen','ein',/GEHALT|LOHN|BEZ(UE|U|Ü)GE|RENTE|PENSION|ENTGELT|BESOLDUNG|VERG(UE|Ü)TUNG|KINDERGELD|ELTERNGELD|FAMILIENKASSE|ARBEITSLOSENGELD|KRANKENGELD|BAF(OE|Ö)G/],
  ['Sparen & Anlegen','spar',/\bETF\b|SPARPLAN|DEPOT|TAGESGELD|BAUSPAR/],
  ['Kredit Immobilie','fix',/DARLEHEN|BAUFINANZ|TILGUNG|HYPOTHEK|IMMOBILIENKREDIT/],
  ['Energie & Wasser','fix',/STADTWERKE|STROM|\bGAS\b|WASSER|E\.ON|VATTENFALL|ENBW|\bEWE\b|FERNW(AE|A|Ä)RME/],
@@ -665,16 +685,22 @@ function badges(c,v,s){
   return B;
 }
 
+const REFUND=/ERSTATTUNG|R(UE|Ü)CKZAHLUNG|STORNO|RETOURE|R(UE|Ü)CKBUCHUNG|R(UE|Ü)CKLASTSCHRIFT/;
 function autoCat(t){
   const s=((t.who||'')+' '+(t.purp||'')).toUpperCase();
-  for(const [n,ty,re] of CATS){if(!re)continue;if(t.amt<0&&ty==='ein')continue;if(t.amt>0&&ty!=='ein'&&!re.test(s))continue;if(re.test(s))return n}
-  return t.amt>0?'Sonstige Einnahmen':'Sonstiges';
+  if(t.amt>0){
+    for(const [n,ty,re] of CATS)if(re&&(ty==='tr'||ty==='ein')&&re.test(s))return n;
+    if(REFUND.test(s)||t.amt<300)for(const [n,ty,re] of CATS)if(re&&(ty==='fix'||ty==='var')&&re.test(s))return n;
+    return 'Sonstige Einnahmen';
+  }
+  for(const [n,ty,re] of CATS)if(re&&ty!=='ein'&&re.test(s))return n;
+  return 'Sonstiges';
 }
 
 /* Regelmäßige Zahlungen erkennen */
 function detect(T){
   const g={};
-  T.forEach(t=>{if(t.amt>=0||t.type==='ein'||t.type==='spar')return;(g[t.key]=g[t.key]||[]).push(t)});
+  T.forEach(t=>{if(t.amt>=0||t.type==='ein'||t.type==='spar'||t.type==='tr')return;(g[t.key]=g[t.key]||[]).push(t)});
   const ANN=new Set(['Versicherungen','Steuern & Abgaben','Abos & Streaming','Mitgliedschaften & Sport']);
   const out=[];
   for(const k in g){
@@ -699,9 +725,13 @@ function build(){
   T.forEach(t=>{t.key=norm(t.who||t.purp);t.cat=S.rules[t.key]||autoCat(t);t.type=TYPE[t.cat]||'var';t.irr=false});
   if(!T.length){M=null;return}
   const rec=detect(T);
-  const maxM=Math.max(...T.map(t=>ym(t.d))),minM=Math.max(Math.min(...T.map(t=>ym(t.d))),maxM-11);
+  let first=T[0].d,last=T[0].d;T.forEach(t=>{if(t.d<first)first=t.d;if(t.d>last)last=t.d});
+  const fM=ym(first),lM=ym(last),comp=[];
+  for(let k=fM;k<=lM;k++){const y=Math.floor(k/12),m=k%12;if(first<=new Date(y,m,4)&&last>=new Date(y,m+1,-3))comp.push(k)}
+  const maxM=comp.length?comp[comp.length-1]:lM,minM=comp.length?Math.max(comp[0],maxM-11):Math.max(fM,lM-11);
+  const partial=[];for(let k=fM;k<=lM;k++)if(!comp.includes(k)&&(k<minM?k===minM-1:true))partial.push(k);
   const months=[];for(let k=minM;k<=maxM;k++)months.push({y:Math.floor(k/12),m:k%12,inc:0,fix:0,var:0,irr:0,spar:0});
-  const inWin=T.filter(t=>ym(t.d)>=minM),cats={};
+  const inWin=T.filter(t=>{const k=ym(t.d);return k>=minM&&k<=maxM&&t.type!=='tr'}),cats={};
   inWin.forEach(t=>{const mo=months[ym(t.d)-minM],a=-t.amt;
     if(t.type==='ein'){mo.inc+=t.amt;return}
     if(t.type==='spar'){mo.spar+=a;return}
@@ -711,7 +741,7 @@ function build(){
   const N=months.length,avg=(L,f)=>L.reduce((s,m)=>s+f(m),0)/L.length,l3=months.slice(-3);
   const A={inc:avg(months,m=>m.inc),exp:avg(months,m=>m.exp),fix:avg(months,m=>m.fix+m.irr),spar:avg(months,m=>m.spar),l3inc:avg(l3,m=>m.inc),l3exp:avg(l3,m=>m.exp)};
   A.sur=A.inc-A.exp;A.rate=A.inc>0?A.sur/A.inc:0;A.fixq=A.inc>0?A.fix/A.inc:0;
-  M={months,N,A,rec,cats,minM,inWin,rk:Object.fromEntries(rec.map(r=>[r.key,r]))};
+  M={months,N,A,rec,cats,minM,inWin,partial:comp.length?partial:[],rk:Object.fromEntries(rec.map(r=>[r.key,r]))};
   sync();
   M.fc=forecast(false);
   M.tips=tips();
@@ -781,21 +811,32 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 
 function rOver(){
   const A=M.A,ms=M.months,f=ms[0],l=ms[ms.length-1],range=`${MON[f.m]} ${f.y} bis ${MON[l.m]} ${l.y}`;
-  $('src').textContent=S.src.type==='sample'?`Beispieldaten eines fiktiven Haushalts · ${range}`:`Deine Daten aus ${srcName()} · ${range} · nur in diesem Browser`;
+  const pl=M.partial.length?`. ${M.partial.map(k=>MONL[k%12]+' '+Math.floor(k/12)).join(' und ')} ${M.partial.length>1?'zählen':'zählt'} nicht mit, weil unvollständig`:'';
+  $('src').textContent=(S.src.type==='sample'?'Beispieldaten eines fiktiven Haushalts':`Deine Daten aus ${srcName()}`)+` · Durchschnitt aus ${M.N} ${M.N===1?'Monat':'vollständigen Monaten'}, ${range}${pl}`;
   const pot=M.tips.reduce((s,t)=>s+t.pot,0);
   $('find').textContent=A.sur>=0?`Ø ${eur(A.sur)} bleiben im Monat übrig${pot>=50?`, dazu rund ${eur(Math.round(pot/50)*50)} Sparpotenzial im Jahr`:''}`:`Im Schnitt gehen ${eur(-A.sur)} im Monat mehr raus als reinkommen`;
-  const F=[['Ø Einnahmen',eur(A.inc),`letzte 3 Mon. ${eur(A.l3inc)}`],['Ø Ausgaben',eur(A.exp),`letzte 3 Mon. ${eur(A.l3exp)}`],['Ø Überschuss',eur(A.sur),A.spar>0?`davon Sparplan ${eur(A.spar)}`:'pro Monat',A.sur<0],['Sparquote',pct(A.rate),'Richtwert 10 bis 20 %',A.rate<.1],['Fixkostenquote',pct(A.fixq),`${eur(A.fix)} im Monat`,A.fixq>.6]];
+  const F=[['Einnahmen pro Monat',eur(A.inc),`zuletzt ${eur(A.l3inc)} (3 Monate)`],['Ausgaben pro Monat',eur(A.exp),`davon fest ${eur(A.fix)}`],['Bleibt übrig',eur(A.sur),A.spar>0?`davon ${eur(A.spar)} in Sparplänen`:'pro Monat',A.sur<0],['Sparquote',pct(A.rate),'Richtwert 10 bis 20 %',A.rate<.1]];
   $('figs').innerHTML=F.map(x=>`<div><span>${x[0]}</span><b class="${x[3]?'bd':''}">${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
+  const inc={};M.inWin.forEach(t=>{if(t.type!=='ein')return;const o=inc[t.key]=inc[t.key]||{who:t.who,cat:t.cat,s:0,m:new Set()};o.s+=t.amt;o.who=t.who||o.who;o.m.add(ym(t.d))});
+  const il=Object.values(inc).filter(o=>o.s>0).sort((a,b)=>b.s-a.s),imx=il.length?il[0].s:1,top=il.slice(0,8),rest=il.slice(8);
+  $('incs').innerHTML=il.length?top.map(o=>`<div class="crow"><span>${esc(o.who||'Ohne Namen')}<br><span class="mut" style="font-size:13px">${esc(o.cat)}, in ${o.m.size} von ${M.N} Monaten</span></span><div><div class="bar inc" style="width:${(o.s/imx*100).toFixed(1)}%"></div></div><span class="num">${eur(o.s/M.N)}</span></div>`).join('')
+    +(rest.length?`<div class="crow"><span>${rest.length} kleinere Einnahmen</span><span></span><span class="num">${eur(rest.reduce((a,o)=>a+o.s,0)/M.N)}</span></div>`:'')
+    +`<div class="crow" style="font-weight:700;border-bottom:0"><span>Zusammen</span><span></span><span class="num">${eur(A.inc)}</span></div>`
+    :'<p class="mut">Keine Einnahmen gefunden. Prüfe unter Umsätze, ob dein Gehalt als Einnahme erkannt wurde.</p>';
   const cs=Object.entries(M.cats).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]),mx=cs.length?cs[0][1]:1;
-  $('cats').innerHTML=cs.map(([c,v])=>`<div class="crow"><span>${esc(c)}</span><div><div class="bar ${TYPE[c]==='fix'?'fix':''}" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="num">${eur(v/M.N)}</span></div>`).join('');
-  const pt=M.tips.filter(t=>t.pot>=10);
-  $('tipSub').textContent=M.tips.length?`${M.tips.length} Hinweise${pt.length?`, ${pt.length} davon mit bezifferbarem Sparpotenzial pro Jahr`:''}. Rot markiert, was sich zuletzt verschlechtert hat.`:'Keine Auffälligkeiten gefunden.';
-  $('tips').innerHTML=M.tips.map(t=>`<div class="tip ${t.w?'warn':''}"><span class="dot"></span><h3>${esc(t.t)}</h3><span class="pot">${t.pot>=10?'≈ '+eur(t.pot)+'/Jahr':''}</span><p>${esc(t.p)}</p></div>`).join('');
-  const r=S.reserve,mo=r!=null&&A.exp>0?r/A.exp:null;
-  $('res').value=r??'';
-  if(mo==null){$('resBig').textContent='–';$('resM').style.width='0';$('resTxt').textContent='Trag deine Rücklagen ein, dann rechnet die App aus, wie lange sie reichen.'}
-  else{$('resBig').textContent=`${mo.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})} Monate`;$('resM').style.width=Math.min(mo/6,1)*100+'%';$('resM').style.background=mo<3?'var(--co)':'var(--fix)';
-    $('resTxt').textContent=mo<3?`Bis zu 3 Monatsausgaben fehlen rund ${eur(Math.ceil((A.exp*3-r)/100)*100)}. Bei ${eur(Math.max(A.sur-A.spar,0))} freiem Überschuss im Monat wäre das in ${Math.max(1,Math.ceil((A.exp*3-r)/Math.max(A.sur-A.spar,1)))} Monaten geschafft.`:mo<6?'Solide Basis. Bis 6 Monate wäre der Puffer komfortabel.':'Sehr gut abgesichert. Was darüber liegt, kann renditestärker angelegt werden.'}
+  $('cats').innerHTML=cs.map(([c,v])=>`<div class="crow"><span>${esc(c)}</span><div><div class="bar ${TYPE[c]==='fix'?'fix':''}" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="num">${eur(v/M.N)}</span></div>`).join('')
+    +`<div class="crow" style="font-weight:700;border-bottom:0"><span>Zusammen</span><span></span><span class="num">${eur(A.exp)}</span></div>`;
+  const pt=M.tips.filter(t=>t.pot>=10),tip=t=>`<div class="tip ${t.w?'warn':''}"><span class="dot"></span><h3>${esc(t.t)}</h3><span class="pot">${t.pot>=10?'≈ '+eur(t.pot)+'/Jahr':''}</span><p>${esc(t.p)}</p></div>`;
+  $('tipSub').textContent=M.tips.length?`Die wichtigsten zuerst. Rot heißt: dringend oder zuletzt schlechter geworden.${pt.length?` ${pt.length} Hinweise haben ein bezifferbares Sparpotenzial.`:''}`:'Keine Auffälligkeiten gefunden.';
+  $('tips').innerHTML=M.tips.slice(0,5).map(tip).join('');
+  const more=M.tips.slice(5);$('tipsMore').hidden=!more.length;$('tipsMoreS').textContent=`Weitere ${more.length} Hinweise`;$('tips2').innerHTML=more.map(tip).join('');
+}
+function rRes(){
+  if(!M)return;const A=M.A,r=S.reserve,mo=r!=null&&A.exp>0?r/A.exp:null;
+  if(document.activeElement!==$('res'))$('res').value=r??'';
+  if(mo==null){$('resBig').textContent='–';$('resM').style.width='0';$('resTxt').textContent='Trag deine Rücklagen ein, dann rechnet die App aus, wie lange sie reichen.';return}
+  $('resBig').textContent=`${mo.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})} Monate`;$('resM').style.width=Math.min(mo/6,1)*100+'%';$('resM').style.background=mo<3?'var(--co)':'var(--fix)';
+  $('resTxt').textContent=mo<3?`Bis zu 3 Monatsausgaben fehlen rund ${eur(Math.ceil((A.exp*3-r)/100)*100)}. Bei ${eur(Math.max(A.sur-A.spar,0))} freiem Überschuss im Monat wäre das in ${Math.max(1,Math.ceil((A.exp*3-r)/Math.max(A.sur-A.spar,1)))} Monaten geschafft.`:mo<6?'Solide Basis. Bis 6 Monate wäre der Puffer komfortabel.':'Sehr gut abgesichert. Was darüber liegt, kann renditestärker angelegt werden.';
 }
 
 /* ---------- Verträge ---------- */
@@ -938,7 +979,7 @@ function incItems(){
   return{out,extra};
 }
 function sparItems(){
-  const g={},o=[];M.inWin.forEach(t=>{if(t.type!=='spar'||t.amt>=0)return;(g[t.key]=g[t.key]||[]).push(t)});
+  const g={},o=[];S.txs.forEach(t=>{if(ym(t.d)<M.minM||(t.type!=='spar'&&t.type!=='tr')||t.amt>=0)return;(g[t.key]=g[t.key]||[]).push(t)});
   for(const k in g){const L=g[k].sort((a,b)=>a.d-b.d);if(new Set(L.map(t=>ym(t.d))).size<3)continue;const l=L[L.length-1];o.push({name:l.who,amt:-l.amt,day:l.d.getDate()})}
   return o;
 }
@@ -1015,7 +1056,7 @@ function rPlanOut(){
     if(g.link==='res'){const sv=document.querySelector(`[data-id="${CSS.escape(g.id)}"] [data-f=saved]`);if(sv)sv.value=S.reserve??0}});
   $('pTab').innerHTML='<thead><tr><th>Monat</th><th class="num">Einnahmen</th><th class="num">Feste Zahlungen</th><th class="num">Variabel</th><th class="num">Sparziele</th>'+(hasWi?'<th class="num">Annahmen</th>':'')+'<th class="num">Stand Monatsende</th><th class="num">Tiefster Stand</th></tr></thead><tbody>'+
     ms.map((m,k)=>`<tr><td data-l="Monat"><span><b>${MONL[m.m]} ${m.y}</b>${k===0?'<br><span class="mut">ab heute</span>':''}${m.big.length?`<br><span class="mut" style="font-size:13px">${m.big.map(b=>esc(b.name)).join(', ')}</span>`:''}</span></td><td data-l="Einnahmen" class="num pos">${eur(m.inc)}</td><td data-l="Feste Zahlungen" class="num">${eur(m.fix)}</td><td data-l="Variabel" class="num">${eur(m.var)}</td><td data-l="Sparziele" class="num">${m.goal?eur(m.goal):'–'}</td>`+(hasWi?`<td data-l="Annahmen" class="num ${m.wi<0?'flag':'pos'}">${m.wi?(m.wi>0?'+':'')+eur(m.wi):'–'}</td>`:'')+`<td data-l="Stand Monatsende" class="num">${known?eur(m.end):'–'}</td><td data-l="Tiefster Stand" class="num ${known&&m.min<buf?'flag':''}">${known?eur(m.min):'–'}</td></tr>`).join('')+'</tbody>';
-  drawFC();
+  rRes();drawFC();
 }
 const pfc=$('pfc');
 function drawFC(){
@@ -1331,7 +1372,7 @@ $('rulesReset').addEventListener('click',()=>{const old=S.rules;S.rules={};refre
 let armed=false;
 $('wipe').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Wirklich alles löschen?';setTimeout(()=>{armed=false;e.target.textContent='Alle Daten löschen'},4000);return}
   armed=false;e.target.textContent='Alle Daten löschen';S.txs=[];S.rules={};S.src={type:'none'};S.reserve=null;S.contracts=[];S.dismissed=[];S.me={name:'',addr:'',ort:''};S.solar={...SD};S.inv2={...OD};S.plan=emptyPlan();refresh();toast('Alle Daten gelöscht.')});
-$('res').addEventListener('input',e=>{S.reserve=e.target.value===''?null:Math.max(0,+e.target.value);if(M){M.fc=forecast(false);M.tips=tips()}save();rOver()});
+$('res').addEventListener('input',e=>{S.reserve=e.target.value===''?null:Math.max(0,+e.target.value);if(M){M.fc=forecast(false);M.tips=tips()}save();rPlanOut()});
 $('limH').addEventListener('change',e=>{S.limits.h=Math.max(0,+e.target.value||0);refresh()});
 $('limI').addEventListener('change',e=>{S.limits.i=Math.max(0,+e.target.value||0);refresh()});
 
