@@ -118,7 +118,8 @@ select,input[type=number],input[type=search]{min-height:44px;padding:8px 10px;bo
       <div id="cats"></div>
       <div class="key"><span><i style="background:var(--fix)"></i>Fixkosten</span><span><i style="background:var(--var)"></i>variabel</span></div>
     </div>
-  </div></div>
+  </div>
+  <div class="in" id="chk"></div></div>
   <div class="band" style="background:var(--pan)"><div class="in">
     <h2 id="tipH">Schwachstellen und Spartipps</h2>
     <p class="sub" id="tipSub"></p>
@@ -158,6 +159,9 @@ details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-size:17px;flex:none}
 details.more[open]>summary::before{content:"−"}
 .crow .bar.inc{background:var(--good)}
+#chk{margin-top:30px}.chkbox{border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:8px 32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.chkbox{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.chkbox h3{font-size:18px}.chkbox ul{margin:6px 0 0;padding-left:1.2em}.chkbox li{margin:4px 0}.chkbox p{margin:6px 0}
 @media(max-width:600px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:empty{display:none}.tbl select{max-width:11em}}
 </style>
 <style>
@@ -538,9 +542,9 @@ const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','D
 const MONL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const CATS=[
  ['Umbuchung','tr',/UMBUCHUNG|(UE|Ü)BERTRAG|EIGENES KONTO|EIGENE KONTEN/],
- ['Einkommen','ein',/GEHALT|LOHN|BEZ(UE|U|Ü)GE|RENTE|PENSION|ENTGELT|BESOLDUNG|VERG(UE|Ü)TUNG|KINDERGELD|ELTERNGELD|FAMILIENKASSE|ARBEITSLOSENGELD|KRANKENGELD|BAF(OE|Ö)G/],
+ ['Einkommen','ein',/GEHALT|LOHN|BEZ(UE|U|Ü)GE|RENTE|PENSION|ENTGELT|BESOLDUNG|VERG(UE|Ü)TUNG|KINDERGELD|ELTERNGELD|WEIHNACHTSGELD|URLAUBSGELD|SONDERZAHLUNG|FAMILIENKASSE|ARBEITSLOSENGELD|KRANKENGELD|BAF(OE|Ö)G/],
+ ['Kredit Immobilie','fix',/DARLEHEN|BAUFI|TILGUNG|HYPOTHEK|IMMOBILIENKREDIT|ANNUIT(AE|Ä)T/],
  ['Sparen & Anlegen','spar',/\bETF\b|SPARPLAN|DEPOT|TAGESGELD|BAUSPAR/],
- ['Kredit Immobilie','fix',/DARLEHEN|BAUFINANZ|TILGUNG|HYPOTHEK|IMMOBILIENKREDIT/],
  ['Energie & Wasser','fix',/STADTWERKE|STROM|\bGAS\b|WASSER|E\.ON|VATTENFALL|ENBW|\bEWE\b|FERNW(AE|A|Ä)RME/],
  ['Handy','fix',/MOBILFUNK|CONGSTAR|\bO2\b|TELEFONICA|FREENET|HANDY|ALDI TALK/],
  ['Internet','fix',/TELEKOM|\bDSL\b|GLASFASER|KABEL|1&1|INTERNET|PYUR/],
@@ -829,6 +833,16 @@ function rOver(){
   const pt=M.tips.filter(t=>t.pot>=10),tip=t=>`<div class="tip ${t.w?'warn':''}"><span class="dot"></span><h3>${esc(t.t)}</h3><span class="pot">${t.pot>=10?'≈ '+eur(t.pot)+'/Jahr':''}</span><p>${esc(t.p)}</p></div>`;
   $('tipSub').textContent=M.tips.length?`Die wichtigsten zuerst. Rot heißt: dringend oder zuletzt schlechter geworden.${pt.length?` ${pt.length} Hinweise haben ein bezifferbares Sparpotenzial.`:''}`:'Keine Auffälligkeiten gefunden.';
   $('tips').innerHTML=M.tips.slice(0,5).map(tip).join('');
+  const N=M.N,grp=pred=>{const g={};M.inWin.forEach(t=>{if(!pred(t))return;const o=g[t.key]=g[t.key]||{who:t.who,s:0,n:0};o.s+=Math.abs(t.amt);o.n++});return Object.values(g).sort((a,b)=>b.s-a.s)};
+  const sp=grp(t=>t.type==='spar'&&t.amt<0),so=grp(t=>t.cat==='Sonstiges'&&t.amt<0),se=grp(t=>t.cat==='Sonstige Einnahmen'),sum=a=>a.reduce((x,o)=>x+o.s,0),cnt=a=>a.reduce((x,o)=>x+o.n,0);
+  const names=a=>a.slice(0,3).map(o=>esc(o.who||'ohne Namen')).join(', ')+(a.length>3?` und ${a.length-3} weitere`:'');
+  $('chk').innerHTML=`<div class="chkbox"><div><h3>So rechnet die App</h3><ul>
+    <li><b>Ausgaben</b> ist alles, was dein Geld verbraucht. Kredit-Raten wie die Baufinanzierung zählen als Fixkosten.</li>
+    <li><b>Sparen &amp; Anlegen</b> ist keine Ausgabe. Das Geld gehört ja weiter dir und steckt in „Bleibt übrig“.${sp.length?` Gerade als Sparen gezählt: ${names(sp)}, zusammen ${eur(sum(sp)/N)} im Monat.`:''}</li>
+    <li><b>Umbuchungen</b> zwischen deinen eigenen Konten zählen gar nicht.</li></ul></div>
+    <div><h3>Bitte prüfen</h3>${!so.length&&!se.length?'<p>Alle Buchungen haben eine Kategorie. Sieh trotzdem einmal die Liste unter „Woher das Geld kommt“ durch.</p>':''}
+    ${so.length?`<p><b>${cnt(so)} ${cnt(so)===1?'Ausgabe':'Ausgaben'}</b> mit zusammen ${eur(sum(so)/N)} im Monat konnte die App nicht zuordnen, darunter ${names(so)}.</p><button class="btn" data-goto="Sonstiges">Diese Ausgaben ansehen</button>`:''}
+    ${se.length?`<p><b>${cnt(se)} ${cnt(se)===1?'Gutschrift':'Gutschriften'}</b> mit zusammen ${eur(sum(se)/N)} im Monat zählen als Einnahme, darunter ${names(se)}. Ist eine Umbuchung oder Erstattung dabei, ändere die Kategorie.</p><button class="btn" data-goto="Sonstige Einnahmen">Diese Gutschriften ansehen</button>`:''}</div></div>`;
   const more=M.tips.slice(5);$('tipsMore').hidden=!more.length;$('tipsMoreS').textContent=`Weitere ${more.length} Hinweise`;$('tips2').innerHTML=more.map(tip).join('');
 }
 function rRes(){
@@ -936,6 +950,7 @@ $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeEd()});
 $('e_del').addEventListener('click',()=>{const c=ED;if(!c)return;const i=S.contracts.indexOf(c);if(i<0)return;S.contracts.splice(i,1);if(c.key)S.dismissed.push(c.key);ED=null;$('ov').hidden=true;refresh();
   toast(`„${c.name}“ entfernt.`,()=>{S.contracts.splice(i,0,c);if(c.key)S.dismissed=S.dismissed.filter(k=>k!==c.key);refresh()})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ED)closeEd();if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('rr'))openEd(e.target.dataset.c)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){ui.fc=g.dataset.goto;ui.q='';ui.fm='';ui.page=0;location.hash='#umsaetze';return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&!b.closest('#ov'))openEd(b.dataset.c)});
 
 /* ---------- Kalenderdatei und Sicherung (Datei bleibt auf dem Gerät) ---------- */
@@ -1288,8 +1303,9 @@ function rUms(){
     `<tr><td data-l="Datum" style="white-space:nowrap">${dfmt(t.d)}</td><td data-l="Empfänger"><span><b>${esc(t.who)}</b><br><span class="mut">${esc(t.purp)}</span></span></td><td data-l="Kategorie"><select data-id="${t.id}" aria-label="Kategorie">${OPTS.replace(`<option>${esc(t.cat)}</option>`,`<option selected>${esc(t.cat)}</option>`)}</select></td><td data-l="Betrag" class="num ${t.amt>0?'pos':''}">${eur(t.amt,1)}</td></tr>`).join('')+'</tbody>';
 }
 $('ut').addEventListener('change',e=>{const id=+e.target.dataset.id,t=S.txs.find(x=>x.id===id);if(!t)return;
-  const key=t.key,prev=S.rules[key],cat=e.target.value;S.rules[key]=cat;const n=S.txs.filter(x=>x.key===key).length;refresh();
-  toast(`Regel gespeichert: ${n} ${n===1?'Umsatz':'Umsätze'} von „${t.who}“ gehören jetzt zu ${cat}.`,()=>{if(prev===undefined)delete S.rules[key];else S.rules[key]=prev;refresh()})});
+  const key=t.key,prev=S.rules[key],cat=e.target.value,ot=t.type,nt=TYPE[cat]||'var';S.rules[key]=cat;const n=S.txs.filter(x=>x.key===key).length;refresh();
+  const eff=ot===nt?'':nt==='spar'?' Zählt jetzt als Sparen statt als Ausgabe, darum steigt „Bleibt übrig“.':nt==='tr'?' Zählt jetzt weder als Einnahme noch als Ausgabe.':nt==='ein'?' Zählt jetzt als Einnahme.':(ot==='spar'||ot==='tr')?' Zählt jetzt als Ausgabe, darum sinkt „Bleibt übrig“.':ot==='ein'?' Zählt jetzt nicht mehr als Einnahme.':'';
+  toast(`Regel gespeichert: ${n} ${n===1?'Umsatz':'Umsätze'} von „${t.who}“ gehören jetzt zu ${cat}.${eff}`,()=>{if(prev===undefined)delete S.rules[key];else S.rules[key]=prev;refresh()})});
 $('q').addEventListener('input',e=>{ui.q=e.target.value;ui.page=0;rUms()});
 $('fm').addEventListener('change',e=>{ui.fm=e.target.value;ui.page=0;rUms()});
 $('fc').addEventListener('change',e=>{ui.fc=e.target.value;ui.page=0;rUms()});
